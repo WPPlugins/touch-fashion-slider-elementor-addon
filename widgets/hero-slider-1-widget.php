@@ -81,6 +81,16 @@ class Tfsel_Hero_Slider_1 extends Widget_Base {
 		return array( 'touch-fashion-slider' );
 	}
 
+	/** Widget script dependencies. */
+	public function get_script_depends() {
+		return array( 'swiper', 'tfsel-slider' );
+	}
+
+	/** Widget style dependencies. */
+	public function get_style_depends() {
+		return array( 'swiper', 'tfsel-slider', 'tfsel-legacy-slider-1' );
+	}
+
 	/**
 	 * Register tfsel Fashion Slider widget controls.
 	 *
@@ -187,10 +197,6 @@ class Tfsel_Hero_Slider_1 extends Widget_Base {
 			array(
 				'label'     => esc_html__( 'Slide Color', 'touch-fashion-slider' ),
 				'type'      => \Elementor\Controls_Manager::COLOR,
-				'scheme'    => array(
-					'type'  => Core\Schemes\Color::get_type(),
-					'value' => Core\Schemes\Color::COLOR_1,
-				),
 				'condition' => array(
 					'color_mod!' => 'Default',
 					'color_mod'  => 'Custom',
@@ -413,7 +419,6 @@ class Tfsel_Hero_Slider_1 extends Widget_Base {
 			array(
 				'name'     => 'title_typo',
 				'label'    => esc_html__( 'Title', 'touch-fashion-slider' ),
-				'scheme'   => Core\Schemes\Typography::TYPOGRAPHY_1,
 				'selector' => '{{WRAPPER}} .slide-text h1',
 			)
 		);
@@ -422,7 +427,6 @@ class Tfsel_Hero_Slider_1 extends Widget_Base {
 			array(
 				'name'     => 'subtitle_typo',
 				'label'    => esc_html__( 'Sub Title', 'touch-fashion-slider' ),
-				'scheme'   => Core\Schemes\Typography::TYPOGRAPHY_2,
 				'selector' => '{{WRAPPER}} .slide-text p',
 			)
 		);
@@ -431,7 +435,6 @@ class Tfsel_Hero_Slider_1 extends Widget_Base {
 			array(
 				'name'     => 'desc_typo',
 				'label'    => esc_html__( 'Button', 'touch-fashion-slider' ),
-				'scheme'   => Core\Schemes\Typography::TYPOGRAPHY_2,
 				'selector' => '{{WRAPPER}} .slide-text .btn',
 			)
 		);
@@ -454,4 +457,3 @@ class Tfsel_Hero_Slider_1 extends Widget_Base {
 
 }
 
-Plugin::instance()->widgets_manager->register_widget_type( new Tfsel_Hero_Slider_1() );
