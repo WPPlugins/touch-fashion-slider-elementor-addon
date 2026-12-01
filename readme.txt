@@ -1,122 +1,99 @@
-=== Touch Slider Pro for Elementor ===
+=== Touch Slider for Elementor ===
 Contributors: technodigitz
-Tags: elementor slider, fashion slider, hero slider, product carousel, lookbook, responsive slider
-Requires at least: 6.0
-Tested up to: 7.0
+Tags: elementor, slider, hero slider, carousel, swiper, responsive slider
+Requires at least: 6.2
+Tested up to: 7.0.4
 Requires PHP: 7.4
-Stable tag: 2.0.1
-License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Stable tag: 2.0.4
+License: GPLv3 or later
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-A premium, responsive fashion and product slider for Elementor with six templates, mobile-specific imagery, advanced navigation, and accessible controls.
+A flexible, touch-friendly Elementor slider with multiple premium templates, responsive controls, and a single unified widget. Requires Elementor 3.24 or newer.
 
 == Description ==
 
-Touch Slider Pro 2.0 is a major commercial-readiness upgrade of the original Elementor add-on. It includes a new Fashion Slider Pro widget while retaining the two original widget IDs so existing pages continue to render.
+Touch Slider for Elementor adds one advanced slider widget to Elementor.
 
-= Premium templates =
+Version 2.0 consolidates the older separate hero slider widgets into a single widget with a template selector. Existing Hero Slider 1 and Hero Slider 2 designs are preserved as Classic Split and Cinematic Cover, while additional layouts expand the design system without cluttering the Elementor panel.
 
-* Editorial Split
-* Cinematic Fullscreen
-* Product Spotlight
-* Lookbook Cards
-* Glass Luxury
-* Vertical Reveal
+Features include:
 
-= Advanced customization =
-
-* Desktop and mobile images per slide
-* Image focal-point control
-* Slide-specific background, text, accent, and overlay colors
-* Primary and secondary calls to action
-* Badge, price, kicker, title, and rich description fields
-* Responsive slider height and content width
-* Card count and spacing controls by device
-* Slide or fade transitions
-* Horizontal or vertical direction
-* Autoplay, pause on hover, loop, keyboard, mousewheel, and touch controls
-* Bullets, fraction, or progress pagination
-* Typography, borders, shadows, blur, image filters, and button states
-* Ken Burns motion and multiple content entrance animations
-
-= Performance and compatibility =
-
-* Assets load only when a slider widget is used
-* Uses Elementor's registered Swiper dependency instead of shipping a conflicting global copy
-* Multi-instance-safe JavaScript
-* Backward-compatible legacy widgets
-* Scoped CSS to prevent theme and plugin conflicts
-* Responsive and RTL-aware layout foundations
-* Reduced-motion support
-* Explicit Elementor dependency metadata
-* Protected custom-build update identity to prevent accidental WordPress.org overwrite
-
-= Accessibility =
-
-* Carousel, slide, and navigation ARIA semantics
-* Keyboard navigation
-* Visible focus states
-* Screen-reader slide counter updates
-* Semantic buttons for slider actions
+* One Elementor widget with multiple templates.
+* Original Classic Split and Cinematic Cover templates retained.
+* New Editorial Split, Product Showcase, Glass Card, and Spotlight Frame templates.
+* Responsive desktop and mobile images per slide.
+* Primary and secondary call-to-action buttons.
+* Per-slide accent, background, text, and overlay colors.
+* Responsive height, content width, padding, alignment, and image positioning.
+* Typography controls for labels, titles, descriptions, and buttons.
+* Arrow and pagination styling.
+* Slide, fade, cube, and coverflow transitions.
+* Optional autoplay, loop, keyboard, mousewheel, touch drag, and grab cursor.
+* Accessible labels and reduced-motion support.
+* Conditional frontend asset loading through Elementor widget dependencies.
+* Uses Elementor's conditional Swiper runtime instead of bundling a duplicate global slider library.
+* One-time migration of legacy Elementor Hero Slider 1/2 widget data to the unified widget.
 
 == Installation ==
 
-1. Upload the plugin ZIP from Plugins > Add New > Upload Plugin.
-2. Activate Touch Fashion Slider Pro for Elementor.
-3. Open a page with Elementor.
-4. Search for “Fashion Slider Pro” under the Touch Fashion Slider category.
-5. Select a template, add images and content, then adjust responsive and style controls.
-
-== Upgrade Notice ==
-
-= 2.0.0 =
-Major upgrade. Existing Hero Slider 1 and Hero Slider 2 widgets are retained. Back up the site and test the upgrade on staging before deploying to production.
+1. Upload the plugin ZIP from WordPress Dashboard > Plugins > Add New > Upload Plugin.
+2. Activate Elementor if it is not already active.
+3. Activate Touch Slider for Elementor.
+4. Edit a page with Elementor.
+5. Search for "Touch Slider" and drag the single widget into the page.
+6. Choose a template, add slides, then customize behavior and styling.
 
 == Frequently Asked Questions ==
 
-= Will my existing sliders keep working? =
+= Does version 2.0 keep the old templates? =
 
-Yes. The original Elementor widget IDs and control fields are retained, while their rendering and JavaScript have been repaired and modernized.
+Yes. The original Hero Slider 1 and Hero Slider 2 visual directions are available as Classic Split and Cinematic Cover.
 
-= Can I use more than one slider on a page? =
+= Will old slider content be retained after upgrading? =
 
-Yes. Version 2.0 initializes every widget instance independently, including mixed legacy and Pro sliders.
+The plugin includes a one-time Elementor data migration that converts the two legacy widget types to the new unified widget format when possible. Back up the site before any plugin update as a general WordPress best practice.
 
-= Does it include mobile-specific controls? =
+= Does the plugin load slider files on every page? =
 
-Yes. Each slide can use a separate mobile image, and height, content width, card count, spacing, typography, padding, and navigation size can be customized responsively.
-
-= Does it require Elementor Pro? =
-
-No. It works with the free Elementor plugin.
-
-= Why should I clear Elementor files after upgrading? =
-
-Elementor may retain generated CSS from the previous version. Use Elementor > Tools > Clear Files & Data after upgrading if old styling remains visible.
+No. The widget declares its script and style dependencies so Elementor can load them only when the widget is used.
 
 == Changelog ==
 
+= 2.0.4 =
+* Added a Web Animations API engine for the actual Swiper wrapper/slide movement, so global CSS such as `html * { transition-duration: 0s !important; }` cannot suppress slide motion.
+* Snapshots the rendered transform/opacity before Swiper changes translate, then animates to the new Swiper state independently of CSS transitions.
+* Keeps inline `!important` transition duration, delay, property, and easing as a fallback for browsers without Web Animations support.
+* Hardened Cinematic Cover media transition duration/delay against global transition resets.
+
+= 2.0.3 =
+* Forced the actual Swiper slide-change transition so it still animates when global CSS disables transitions.
+* Added Force Slide Change Transition, enabled by default and tied to the existing Transition Speed control.
+* Applies protected runtime transition properties to wrapper and slides for slide, fade, cube, and coverflow effects, then removes them after movement to preserve touch dragging.
+
+= 2.0.2 =
+* Added a forced Web Animations motion engine enabled by default, independent of CSS transition settings.
+* Replays content entrance animations on initial load and every active-slide change, including zero/disabled CSS transitions.
+* Added controls for content animation duration, stagger, image motion, and image animation duration.
+* Added an optional Respect Device Reduced Motion toggle; forced motion remains on by default as requested.
+* Added a scoped keyframe fallback for browsers without the Web Animations API.
+
 = 2.0.1 =
-* Added the original Hero Slider 1 and Hero Slider 2 designs to the Fashion Slider Pro template dropdown.
-* Forced scoped slider/content transitions so theme, Elementor, and reduced-motion CSS cannot disable plugin motion.
-* Kept standalone legacy widgets and all existing Pro templates unchanged.
+* Fixed Elementor compatibility fatal caused by an internal helper colliding with Widget_Base::render_content().
+* Renamed the internal renderer to avoid overriding Elementor core methods.
 
 = 2.0.0 =
-* Added the new Fashion Slider Pro widget.
-* Added six switchable premium templates.
-* Added mobile-specific images and focal-point controls.
-* Added advanced autoplay, navigation, pagination, keyboard, mousewheel, and touch settings.
-* Added responsive card layouts and device-specific spacing.
-* Added comprehensive typography, panel, button, navigation, image, border, shadow, and blur controls.
-* Added content animations and Ken Burns image motion.
-* Added semantic carousel markup, ARIA labels, keyboard support, focus states, and reduced-motion support.
-* Fixed missing Hero Slider 3 file references that caused runtime failures.
-* Fixed deprecated Elementor widget registration.
-* Fixed deprecated Elementor scheme APIs.
-* Fixed invalid link target and escaping output.
-* Fixed multiple-slider JavaScript conflicts.
-* Fixed global CSS selectors that affected themes and other plugins.
-* Fixed mobile overflow, content clipping, navigation overlap, and image sizing bugs.
-* Removed obsolete bundled Font Awesome and Swiper copies.
-* Changed asset loading to conditional widget dependencies.
-* Retained both original widget IDs for backward compatibility.
+* Renamed plugin display name to Touch Slider for Elementor while retaining the existing plugin folder/slug.
+* Consolidated multiple Elementor slider widgets into one Touch Slider widget.
+* Preserved both original slider templates.
+* Added four additional templates.
+* Added responsive images and expanded slide content controls.
+* Added transition, autoplay, loop, keyboard, mousewheel, drag, and pagination controls.
+* Added extensive responsive layout, typography, button, navigation, slider margin, and slider padding styling.
+* Scoped CSS and JavaScript to support multiple instances and reduce theme conflicts.
+* Switched to current Elementor widget registration and dependency patterns, including Elementor's conditional e-swiper asset.
+* Added Elementor/PHP compatibility checks.
+* Added one-time migration for legacy saved Elementor widget data.
+* Removed obsolete global asset enqueues and missing third-widget reference.
+
+= 1.0.0 =
+* Initial release.

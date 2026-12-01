@@ -1,0 +1,90 @@
+.tfsel-slider-container,
+.tfsel-slider-container * {
+  box-sizing: border-box;
+}
+
+.tfsel-slider-container {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.tfsel-slider-container .swiper-wrapper,
+.tfsel-slider-container .swiper-slide {
+  height: 100%;
+}
+
+.tfsel-slider-container .swiper-slide {
+  position: relative;
+}
+
+.tfsel-slider-container .tfsel-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.tfsel-slider-container .tfsel-animated-media,
+.tfsel-slider-container .tfsel-animated-content {
+  will-change: transform, opacity, clip-path;
+  backface-visibility: hidden;
+}
+
+/* The plugin owns its internal slide motion. This intentionally prevents theme/Elementor
+   animation-disable rules from freezing the slider's own transitions. */
+.tfsel-force-motion .swiper-wrapper,
+.tfsel-force-motion .swiper-slide,
+.tfsel-force-motion .tfsel-animated-media,
+.tfsel-force-motion .tfsel-animated-content {
+  animation-play-state: running !important;
+  transition-property: transform, opacity, filter, clip-path !important;
+}
+
+.tfsel-slider-container .tfsel-pagination {
+  z-index: 10;
+}
+
+.tfsel-slider-container .tfsel-nav-button {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.tfsel-slider-container .tfsel-nav-button:focus-visible,
+.tfsel-slider-container a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.tfsel-slider-container .swiper-button-disabled {
+  cursor: default;
+}
+
+@keyframes tfselFallbackFadeUp {
+  from { opacity: 0; transform: translate3d(0, 48px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes tfselFallbackSlideRight {
+  from { opacity: 0; transform: translate3d(70px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes tfselFallbackSlideLeft {
+  from { opacity: 0; transform: translate3d(-70px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes tfselFallbackZoom {
+  from { opacity: 0; transform: scale(.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 767px) {
+  .tfsel-slider-container {
+    min-height: 360px;
+  }
+}

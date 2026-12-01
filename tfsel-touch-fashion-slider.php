@@ -1,49 +1,52 @@
 <?php
 /**
- * Plugin Name:       Touch Slider Pro for Elementor
- * Description:       A premium, responsive slider for Elementor with multiple templates, advanced controls, and accessible navigation.
- * Version:           2.0.1
- * Author:            TechnoDigitz
- * Author URI:        https://codester.com/technodigitz?ref=technodigitz
- * Text Domain:       touch-fashion-slider
- * Domain Path:       /languages
- * Requires at least: 6.0
- * Tested up to:      7.0
+ * Plugin Name:       Touch Slider for Elementor
+ * Description:       A flexible, touch-friendly slider widget for Elementor with multiple premium templates and advanced responsive controls.
+ * Version:           2.0.4
+ * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  elementor
+ * Author:            TechnoDigitz
+ * Author URI:        https://codester.com/technodigitz?ref=technodigitz
+ * License:           GPL-3.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
+ * Text Domain:       touch-fashion-slider-elementor-addon
+ * Domain Path:       /languages
  * Elementor tested up to: 4.2
  * Elementor Pro tested up to: 4.2
- * Update URI:        false
- * License:           GPL-2.0-or-later
- * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Tested up to:      7.0.4
  *
- * @package TouchSlider
+ * @package TouchSliderForElementor
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TFS_EL_VERSION', '2.0.1' );
-define( 'TFS_EL_FILE', __FILE__ );
-define( 'TFS_EL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'TFS_EL_VERSION', '2.0.4' );
+define( 'TFS_EL_PLUGIN_FILE', __FILE__ );
 define( 'TFS_EL_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
-define( 'TFS_EL_DOMAIN', 'touch-fashion-slider' );
+define( 'TFS_EL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'TFS_EL_PLUGIN_SLUG', 'touch-fashion-slider-elementor-addon' );
 
 /**
  * Main plugin bootstrap.
  */
-final class TFS_EL_Plugin {
-	const MINIMUM_ELEMENTOR_VERSION = '3.16.0';
-	const MINIMUM_PHP_VERSION       = '7.4';
+final class TFS_EL_Touch_Slider_Plugin {
 
-	/** @var TFS_EL_Plugin|null */
+	/** Minimum supported Elementor version. */
+	const MINIMUM_ELEMENTOR_VERSION = '3.24.0';
+
+	/** Minimum supported PHP version. */
+	const MINIMUM_PHP_VERSION = '7.4';
+
+	/** @var TFS_EL_Touch_Slider_Plugin|null */
 	private static $instance = null;
 
 	/**
 	 * Get singleton instance.
 	 *
-	 * @return TFS_EL_Plugin
+	 * @return TFS_EL_Touch_Slider_Plugin
 	 */
 	public static function instance() {
 		if ( null === self::$instance ) {
@@ -57,19 +60,17 @@ final class TFS_EL_Plugin {
 	 * Constructor.
 	 */
 	private function __construct() {
-		add_action( 'plugins_loaded', array( $this, 'init' ) );
+		add_action( 'plugins_loaded', array( $this, 'on_plugins_loaded' ), 20 );
 	}
 
 	/**
-	 * Initialize the add-on after plugins load.
-	 *
-	 * @return void
+	 * Load translations and initialize when requirements are met.
 	 */
-	public function init() {
+	public function on_plugins_loaded() {
 		load_plugin_textdomain(
-			TFS_EL_DOMAIN,
+			'touch-fashion-slider-elementor-addon',
 			false,
-			dirname( plugin_basename( TFS_EL_FILE ) ) . '/languages'
+			dirname( plugin_basename( TFS_EL_PLUGIN_FILE ) ) . '/languages'
 		);
 
 		if ( ! $this->is_compatible() ) {
@@ -78,30 +79,27 @@ final class TFS_EL_Plugin {
 
 		add_action( 'elementor/elements/categories_registered', array( $this, 'register_category' ) );
 		add_action( 'elementor/widgets/register', array( $this, 'register_widgets' ) );
-		add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ), 5 );
-		add_action( 'elementor/frontend/after_register_scripts', array( $this, 'register_assets' ) );
-		add_action( 'elementor/frontend/after_register_styles', array( $this, 'register_assets' ) );
-		add_filter( 'plugin_action_links_' . plugin_basename( TFS_EL_FILE ), array( $this, 'action_links' ) );
+		add_action( 'admin_init', array( $this, 'maybe_run_upgrade' ) );
 	}
 
 	/**
-	 * Check runtime requirements.
+	 * Check plugin requirements.
 	 *
 	 * @return bool
 	 */
 	private function is_compatible() {
 		if ( version_compare( PHP_VERSION, self::MINIMUM_PHP_VERSION, '<' ) ) {
-			add_action( 'admin_notices', array( $this, 'admin_notice_php' ) );
+			add_action( 'admin_notices', array( $this, 'admin_notice_minimum_php' ) );
 			return false;
 		}
 
-		if ( ! did_action( 'elementor/loaded' ) ) {
+		if ( ! did_action( 'elementor/loaded' ) || ! defined( 'ELEMENTOR_VERSION' ) ) {
 			add_action( 'admin_notices', array( $this, 'admin_notice_missing_elementor' ) );
 			return false;
 		}
 
-		if ( ! defined( 'ELEMENTOR_VERSION' ) || version_compare( ELEMENTOR_VERSION, self::MINIMUM_ELEMENTOR_VERSION, '<' ) ) {
-			add_action( 'admin_notices', array( $this, 'admin_notice_elementor_version' ) );
+		if ( version_compare( ELEMENTOR_VERSION, self::MINIMUM_ELEMENTOR_VERSION, '<' ) ) {
+			add_action( 'admin_notices', array( $this, 'admin_notice_minimum_elementor' ) );
 			return false;
 		}
 
@@ -109,145 +107,106 @@ final class TFS_EL_Plugin {
 	}
 
 	/**
-	 * Register Elementor category.
+	 * Register Elementor widget category.
 	 *
-	 * @param \Elementor\Elements_Manager $elements_manager Elements manager.
-	 * @return void
+	 * @param \Elementor\Elements_Manager $elements_manager Elementor elements manager.
 	 */
 	public function register_category( $elements_manager ) {
 		$elements_manager->add_category(
-			'touch-fashion-slider',
+			'touch-slider',
 			array(
-				'title' => esc_html__( 'Touch Fashion Slider', 'touch-fashion-slider' ),
+				'title' => esc_html__( 'Touch Slider', 'touch-fashion-slider-elementor-addon' ),
 				'icon'  => 'eicon-slider-push',
 			)
 		);
 	}
 
 	/**
-	 * Register all widgets, including legacy widget IDs for backward compatibility.
+	 * Register the single Elementor widget.
 	 *
-	 * @param \Elementor\Widgets_Manager $widgets_manager Widgets manager.
-	 * @return void
+	 * @param \Elementor\Widgets_Manager $widgets_manager Elementor widgets manager.
 	 */
 	public function register_widgets( $widgets_manager ) {
-		require_once TFS_EL_PLUGIN_PATH . 'widgets/fashion-slider-pro-widget.php';
-		require_once TFS_EL_PLUGIN_PATH . 'widgets/hero-slider-1-widget.php';
-		require_once TFS_EL_PLUGIN_PATH . 'widgets/hero-slider-2-widget.php';
-
-		$widgets_manager->register( new \TFS_Elementor\Fashion_Slider_Pro_Widget() );
-		$widgets_manager->register( new \Elementor\Tfsel_Hero_Slider_1() );
-		$widgets_manager->register( new \Elementor\Tfsel_Hero_Slider_2() );
+		require_once TFS_EL_PLUGIN_PATH . 'widgets/class-touch-slider-widget.php';
+		$widgets_manager->register( new \TFS_EL_Touch_Slider_Widget() );
 	}
 
 	/**
-	 * Register assets. Widgets enqueue them only when rendered.
-	 *
-	 * @return void
+	 * Run one-time migration for legacy widget instances.
 	 */
-	public function register_assets() {
-		wp_register_style(
-			'tfsel-slider',
-			TFS_EL_PLUGIN_URL . 'assets/css/tfsel-slider.css',
-			array(),
-			TFS_EL_VERSION
-		);
+	public function maybe_run_upgrade() {
+		$stored_version = get_option( 'tfsel_plugin_version', '1.0.0' );
 
-		wp_register_style(
-			'tfsel-legacy-slider-1',
-			TFS_EL_PLUGIN_URL . 'assets/css/hero-slider-1.css',
-			array( 'tfsel-slider' ),
-			TFS_EL_VERSION
-		);
+		if ( version_compare( $stored_version, TFS_EL_VERSION, '>=' ) ) {
+			return;
+		}
 
-		wp_register_style(
-			'tfsel-legacy-slider-2',
-			TFS_EL_PLUGIN_URL . 'assets/css/hero-slider-2.css',
-			array( 'tfsel-slider' ),
-			TFS_EL_VERSION
-		);
-
-		wp_register_script(
-			'tfsel-slider',
-			TFS_EL_PLUGIN_URL . 'assets/js/tfsel-slider.js',
-			array( 'jquery', 'elementor-frontend' ),
-			TFS_EL_VERSION,
-			true
-		);
+		require_once TFS_EL_PLUGIN_PATH . 'includes/class-tfsel-upgrader.php';
+		TFS_EL_Upgrader::migrate_legacy_elementor_data();
+		update_option( 'tfsel_plugin_version', TFS_EL_VERSION, false );
 	}
 
-	/**
-	 * Add useful plugin action link.
-	 *
-	 * @param array $links Existing links.
-	 * @return array
-	 */
-	public function action_links( $links ) {
-		$edit_link = sprintf(
-			'<a href="%s">%s</a>',
-			esc_url( admin_url( 'post-new.php?post_type=page' ) ),
-			esc_html__( 'Create Slider Page', 'touch-fashion-slider' )
-		);
-
-		array_unshift( $links, $edit_link );
-		return $links;
-	}
-
-	/** Admin notice: Elementor missing. */
+	/** Missing Elementor notice. */
 	public function admin_notice_missing_elementor() {
 		if ( ! current_user_can( 'activate_plugins' ) ) {
 			return;
 		}
-		$this->render_notice(
-			esc_html__( 'Touch Fashion Slider Pro requires Elementor to be installed and activated.', 'touch-fashion-slider' )
-		);
+		?>
+		<div class="notice notice-error">
+			<p>
+				<?php
+			printf(
+				/* translators: %s: plugin name. */
+				esc_html__( '%s requires Elementor to be installed and activated.', 'touch-fashion-slider-elementor-addon' ),
+				'<strong>' . esc_html__( 'Touch Slider for Elementor', 'touch-fashion-slider-elementor-addon' ) . '</strong>'
+			);
+			?>
+			</p>
+		</div>
+		<?php
 	}
 
-	/** Admin notice: Elementor too old. */
-	public function admin_notice_elementor_version() {
-		$this->render_notice(
-			sprintf(
-				/* translators: %s: required Elementor version. */
-				esc_html__( 'Touch Fashion Slider Pro requires Elementor version %s or newer.', 'touch-fashion-slider' ),
+	/** Minimum Elementor notice. */
+	public function admin_notice_minimum_elementor() {
+		if ( ! current_user_can( 'update_plugins' ) ) {
+			return;
+		}
+		?>
+		<div class="notice notice-error">
+			<p>
+				<?php
+			printf(
+				/* translators: 1: plugin name, 2: required Elementor version. */
+				esc_html__( '%1$s requires Elementor version %2$s or newer.', 'touch-fashion-slider-elementor-addon' ),
+				'<strong>' . esc_html__( 'Touch Slider for Elementor', 'touch-fashion-slider-elementor-addon' ) . '</strong>',
 				esc_html( self::MINIMUM_ELEMENTOR_VERSION )
-			)
-		);
+			);
+			?>
+			</p>
+		</div>
+		<?php
 	}
 
-	/** Admin notice: PHP too old. */
-	public function admin_notice_php() {
-		$this->render_notice(
-			sprintf(
-				/* translators: %s: required PHP version. */
-				esc_html__( 'Touch Fashion Slider Pro requires PHP version %s or newer.', 'touch-fashion-slider' ),
+	/** Minimum PHP notice. */
+	public function admin_notice_minimum_php() {
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+		?>
+		<div class="notice notice-error">
+			<p>
+				<?php
+			printf(
+				/* translators: 1: plugin name, 2: required PHP version. */
+				esc_html__( '%1$s requires PHP version %2$s or newer.', 'touch-fashion-slider-elementor-addon' ),
+				'<strong>' . esc_html__( 'Touch Slider for Elementor', 'touch-fashion-slider-elementor-addon' ) . '</strong>',
 				esc_html( self::MINIMUM_PHP_VERSION )
-			)
-		);
-	}
-
-	/**
-	 * Render an admin error notice.
-	 *
-	 * @param string $message Notice text.
-	 * @return void
-	 */
-	private function render_notice( $message ) {
-		printf(
-			'<div class="notice notice-error"><p><strong>%1$s</strong> %2$s</p></div>',
-			esc_html__( 'Touch Fashion Slider Pro:', 'touch-fashion-slider' ),
-			wp_kses_post( $message )
-		);
+			);
+			?>
+			</p>
+		</div>
+		<?php
 	}
 }
 
-/**
- * Activation routine.
- *
- * @return void
- */
-function tfsel_activate_plugin() {
-	update_option( 'tfsel_version', TFS_EL_VERSION, false );
-}
-register_activation_hook( __FILE__, 'tfsel_activate_plugin' );
-
-TFS_EL_Plugin::instance();
+TFS_EL_Touch_Slider_Plugin::instance();
