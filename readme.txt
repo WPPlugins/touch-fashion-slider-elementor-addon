@@ -1,99 +1,52 @@
-=== Touch Slider for Elementor ===
-Contributors: technodigitz
-Tags: elementor, slider, hero slider, carousel, swiper, responsive slider
+=== OpenSlider ===
+Contributors: vynatics
+Tags: carousel, elementor, hero slider, slider, swiper
 Requires at least: 6.2
-Tested up to: 7.0.4
 Requires PHP: 7.4
-Stable tag: 2.0.4
-License: GPLv3 or later
-License URI: https://www.gnu.org/licenses/gpl-3.0.html
+Tested up to: 7.1
+Stable tag: 3.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A flexible, touch-friendly Elementor slider with multiple premium templates, responsive controls, and a single unified widget. Requires Elementor 3.24 or newer.
+A standalone visual WordPress slider builder with prebuilt templates and advanced customizations.
 
 == Description ==
-
-Touch Slider for Elementor adds one advanced slider widget to Elementor.
-
-Version 2.0 consolidates the older separate hero slider widgets into a single widget with a template selector. Existing Hero Slider 1 and Hero Slider 2 designs are preserved as Classic Split and Cinematic Cover, while additional layouts expand the design system without cluttering the Elementor panel.
-
-Features include:
-
-* One Elementor widget with multiple templates.
-* Original Classic Split and Cinematic Cover templates retained.
-* New Editorial Split, Product Showcase, Glass Card, and Spotlight Frame templates.
-* Responsive desktop and mobile images per slide.
-* Primary and secondary call-to-action buttons.
-* Per-slide accent, background, text, and overlay colors.
-* Responsive height, content width, padding, alignment, and image positioning.
-* Typography controls for labels, titles, descriptions, and buttons.
-* Arrow and pagination styling.
-* Slide, fade, cube, and coverflow transitions.
-* Optional autoplay, loop, keyboard, mousewheel, touch drag, and grab cursor.
-* Accessible labels and reduced-motion support.
-* Conditional frontend asset loading through Elementor widget dependencies.
-* Uses Elementor's conditional Swiper runtime instead of bundling a duplicate global slider library.
-* One-time migration of legacy Elementor Hero Slider 1/2 widget data to the unified widget.
+A standalone visual WordPress slider builder with prebuilt templates, a slider manager, live responsive previews, and a shortcode for every published slider. No premium license or page-builder dependency.
 
 == Installation ==
+1. Go to Plugins > Add New Plugin > Upload Plugin and select the ZIP file.
+2. Activate OpenSlider. Open OpenSlider in the left admin sidebar.
+3. Choose a template or create a blank slider, edit slides and settings, and click Publish slider.
+4. Copy the shortcode from All Sliders and paste it in a WordPress Shortcode block, Elementor Shortcode widget, or another shortcode-compatible area.
+Example: [openslider id="123"] (replace 123 with the actual slider ID).
+For PHP theme templates: echo do_shortcode('[openslider id="123"]');
 
-1. Upload the plugin ZIP from WordPress Dashboard > Plugins > Add New > Upload Plugin.
-2. Activate Elementor if it is not already active.
-3. Activate Touch Slider for Elementor.
-4. Edit a page with Elementor.
-5. Search for "Touch Slider" and drag the single widget into the page.
-6. Choose a template, add slides, then customize behavior and styling.
+Existing [corsys_slider id="123"] shortcodes remain supported. OpenSlider standalone storage keys are retained. This development build has not yet integrated the legacy Touch Slider Elementor widget or its migration code. Do not replace a production Touch Slider installation with this build. If another independently installed OpenSlider plugin exists, check for shortcode conflicts before activation.
 
-== Frequently Asked Questions ==
+== Features ==
+* Dashboard with totals, recent sliders and template shortcuts.
+* Six templates: Cinematic Hero, Editorial Split, Product Carousel, 3D Coverflow, Testimonials, Creative Showcase.
+* Searchable, sortable, status-filterable and paginated slider manager; copy shortcode, edit, duplicate, delete.
+* Live desktop/tablet/mobile preview, per-slide images, background videos, gradients, headlines, descriptions, links and entrance animations.
+* Drag-and-drop slide order, accessible move buttons, add, duplicate and remove; maximum 100 slides per slider.
+* Swiper slide, fade, coverflow, cards, creative, cube and flip effects; responsive slides per view, spacing, heights, navigation, autoplay, progress, pagination, keyboard, mousewheel and touch/mouse drag.
+* JSON import/export (media URLs are references; media files are not embedded). Draft sliders are not publicly rendered.
+* Force slider animations is ON by default; it overrides common theme reduced-motion CSS only within the plugin. Turn OFF in Motion to honor visitor reduced-motion settings. Visitors can pause autoplay/video. No site-wide WordPress settings or theme files are altered. A theme that hides a parent element or applies JavaScript animation restrictions may still require custom integration.
 
-= Does version 2.0 keep the old templates? =
+== Swiper dependency and privacy ==
+This build uses the official Swiper 11.2.10 ESM bundle and CSS from https://cdn.jsdelivr.net/npm/swiper@11.2.10/ by default. The visitor's browser requests those files on pages that render a slider. The CDN may receive standard request metadata such as IP address and user agent. The editor also requests these assets. No accounts, analytics or telemetry are built into the plugin. A working network/CDN and a compatible Content Security Policy are required unless self-hosted. The plugin avoids replacing any existing global Swiper JavaScript object. The original Swiper library is MIT-licensed: https://github.com/nolimits4web/swiper/blob/v11.2.10/LICENSE
 
-Yes. The original Hero Slider 1 and Hero Slider 2 visual directions are available as Classic Split and Cinematic Cover.
+For fully local Swiper: obtain the official npm package `swiper@11.2.10` (`npm pack swiper@11.2.10`), extract its contents, and copy the entire package directory contents to `touch-fashion-slider-elementor-addon/assets/vendor/` (including swiper-bundle.min.css, swiper-bundle.min.mjs, modules/, shared/ and LICENSE). The plugin automatically switches to that local directory when the two entry files exist. Do not copy only the .mjs entry file, since its imports require the remaining files. No external library binaries are bundled in this ZIP. If Swiper is blocked, the first slide remains visible as a noninteractive fallback.
 
-= Will old slider content be retained after upgrading? =
-
-The plugin includes a one-time Elementor data migration that converts the two legacy widget types to the new unified widget format when possible. Back up the site before any plugin update as a general WordPress best practice.
-
-= Does the plugin load slider files on every page? =
-
-No. The widget declares its script and style dependencies so Elementor can load them only when the widget is used.
+== Notes ==
+* Template thumbnails are photographic illustrations; the editable presets contain abstract artwork and example text, not real endorsements. Replace samples before publishing.
+* Some effects only support one slide per view. With too few slides for Swiper's true loop, the plugin uses rewind instead.
+* Video backgrounds are muted and loaded only when their slide becomes active. Browser policies may prevent playback. Media files remain in WordPress when sliders are deleted.
+* Plugin administration is restricted to manage_options. Sliders are saved as private custom-post-type records and post metadata; only published records can render through the shortcode. Deactivation does not delete your work.
+* The plugin uses standard WordPress hooks; themes must call wp_head() and wp_footer().
 
 == Changelog ==
-
-= 2.0.4 =
-* Added a Web Animations API engine for the actual Swiper wrapper/slide movement, so global CSS such as `html * { transition-duration: 0s !important; }` cannot suppress slide motion.
-* Snapshots the rendered transform/opacity before Swiper changes translate, then animates to the new Swiper state independently of CSS transitions.
-* Keeps inline `!important` transition duration, delay, property, and easing as a fallback for browsers without Web Animations support.
-* Hardened Cinematic Cover media transition duration/delay against global transition resets.
-
-= 2.0.3 =
-* Forced the actual Swiper slide-change transition so it still animates when global CSS disables transitions.
-* Added Force Slide Change Transition, enabled by default and tied to the existing Transition Speed control.
-* Applies protected runtime transition properties to wrapper and slides for slide, fade, cube, and coverflow effects, then removes them after movement to preserve touch dragging.
-
-= 2.0.2 =
-* Added a forced Web Animations motion engine enabled by default, independent of CSS transition settings.
-* Replays content entrance animations on initial load and every active-slide change, including zero/disabled CSS transitions.
-* Added controls for content animation duration, stagger, image motion, and image animation duration.
-* Added an optional Respect Device Reduced Motion toggle; forced motion remains on by default as requested.
-* Added a scoped keyframe fallback for browsers without the Web Animations API.
-
-= 2.0.1 =
-* Fixed Elementor compatibility fatal caused by an internal helper colliding with Widget_Base::render_content().
-* Renamed the internal renderer to avoid overriding Elementor core methods.
-
-= 2.0.0 =
-* Renamed plugin display name to Touch Slider for Elementor while retaining the existing plugin folder/slug.
-* Consolidated multiple Elementor slider widgets into one Touch Slider widget.
-* Preserved both original slider templates.
-* Added four additional templates.
-* Added responsive images and expanded slide content controls.
-* Added transition, autoplay, loop, keyboard, mousewheel, drag, and pagination controls.
-* Added extensive responsive layout, typography, button, navigation, slider margin, and slider padding styling.
-* Scoped CSS and JavaScript to support multiple instances and reduce theme conflicts.
-* Switched to current Elementor widget registration and dependency patterns, including Elementor's conditional e-swiper asset.
-* Added Elementor/PHP compatibility checks.
-* Added one-time migration for legacy saved Elementor widget data.
-* Removed obsolete global asset enqueues and missing third-widget reference.
-
-= 1.0.0 =
-* Initial release.
+= 3.0.0 =
+* OpenSlider standalone builder development build with Vynatics author and contributor branding.
+* Aligns the package folder and text domain with the existing WordPress.org listing.
+* Legacy Elementor compatibility and directory compliance validation are pending.
